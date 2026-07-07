@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINDER — Wood-Fire Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Work+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal:#1C1815;
+    --charcoal-2:#241F1A;
+    --charcoal-3:#2C2620;
+    --ember:#D9481F;
+    --ember-light:#F0693E;
+    --gold:#C89550;
+    --bone:#EDE4D3;
+    --bone-2:#E4D8C2;
+    --cream:#F6EFE2;
+    --ash:#6B6157;
+    --ash-light:#9A9184;
+    --ink:#241F1A;
+    --white:#FFFFFF;
+    --radius:2px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Work Sans', sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{text-decoration:none; color:inherit;}
+  ul{list-style:none;}
+  img{max-width:100%; display:block;}
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--ember-light);
+  }
+  h1,h2,h3,h4{font-family:'Fraunces', serif; font-weight:600; line-height:1.12; color:var(--ink);}
+  .accent-italic{font-style:italic; font-weight:400; color:var(--ember);}
+
+  /* ---------- HEADER ---------- */
+  .site-header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    padding:22px 5%;
+    transition:background .35s ease, padding .35s ease, box-shadow .35s ease;
+  }
+  .site-header.scrolled{
+    background:rgba(28,24,21,0.94);
+    backdrop-filter:blur(8px);
+    padding:14px 5%;
+    box-shadow:0 8px 30px rgba(0,0,0,0.25);
+  }
+  .header-inner{
+    width:100%; max-width:1240px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.5rem;
+    color:var(--cream); letter-spacing:0.04em;
+  }
+  .logo span{color:var(--ember);}
+  .main-nav{display:flex; gap:36px;}
+  .main-nav a{
+    color:var(--bone-2); font-size:0.92rem; font-weight:500; letter-spacing:0.02em;
+    position:relative; padding-bottom:4px; transition:color .25s ease;
+  }
+  .main-nav a::after{
+    content:''; position:absolute; left:0; bottom:0; height:1px; width:0;
+    background:var(--ember-light); transition:width .3s ease;
+  }
+  .main-nav a:hover{color:var(--cream);}
+  .main-nav a:hover::after{width:100%;}
+  .header-actions{display:flex; align-items:center; gap:14px;}
+  .btn-ghost, .btn-ember, .btn-outline{
+    font-family:'Work Sans', sans-serif; font-size:0.86rem; font-weight:600;
+    padding:10px 22px; border-radius:var(--radius); letter-spacing:0.02em;
+    display:inline-block; transition:all .25s ease; cursor:pointer; border:1px solid transparent;
+  }
+  .btn-ghost{color:var(--bone); border-color:rgba(237,228,211,0.35);}
+  .btn-ghost:hover{border-color:var(--cream); background:rgba(255,255,255,0.06);}
+  .btn-ember{background:var(--ember); color:var(--white);}
+  .btn-ember:hover{background:var(--ember-light); transform:translateY(-1px);}
+  .btn-outline{background:transparent; border-color:var(--ink); color:var(--ink);}
+  .btn-outline:hover{background:var(--ink); color:var(--cream);}
+  .nav-toggle{display:none; background:none; border:0; color:var(--cream); font-size:1.5rem; cursor:pointer;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative; min-height:100vh;
+    background:radial-gradient(ellipse at 50% 120%, #4a2414 0%, var(--charcoal) 55%, var(--charcoal) 100%);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    overflow:hidden; padding:120px 6% 80px;
+  }
+  .ember-field{position:absolute; inset:0; pointer-events:none; z-index:2;}
+  .hero-bg-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;}
+.spark{
+    position:absolute; bottom:-10px; width:4px; height:4px; border-radius:50%;
+    background:var(--ember-light); box-shadow:0 0 8px 2px rgba(240,105,62,0.7);
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0); opacity:0;}
+    10%{opacity:1;}
+    100%{transform:translateY(-90vh) translateX(var(--drift, 20px)); opacity:0;}
+  }
+  .hero-content{position:relative; z-index:3; max-width:760px;}
+  .hero .eyebrow{display:inline-block; margin-bottom:22px;}
+  .hero h1{
+    font-size:clamp(2.6rem, 6vw, 4.6rem); color:var(--cream); margin-bottom:22px;
+  }
+  .hero p.sub{
+    color:var(--ash-light); font-size:1.08rem; max-width:520px; margin:0 auto 40px;
+  }
+  .hero-ctas{display:flex; gap:16px; justify-content:center; flex-wrap:wrap;}
+  .hero-ctas .btn-ghost{border-color:rgba(237,228,211,0.4);}
+
+  /* Hero staggered entrance */
+  .hero-content > *{
+    opacity:0; transform:translateY(22px);
+    animation:heroIn .9s cubic-bezier(.16,.8,.24,1) forwards;
+  }
+  .hero-content .eyebrow{animation-delay:.15s;}
+  .hero-content h1{animation-delay:.34s;}
+  .hero-content p.sub{animation-delay:.54s;}
+  .hero-content .hero-ctas{animation-delay:.74s;}
+  @keyframes heroIn{ to{opacity:1; transform:translateY(0);} }
+
+  .scroll-indicator{
+    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:9px; z-index:3;
+    opacity:0; animation:heroIn .9s cubic-bezier(.16,.8,.24,1) forwards; animation-delay:1.15s;
+  }
+  .scroll-indicator span{font-family:'Space Mono', monospace; font-size:0.64rem; letter-spacing:0.16em; color:var(--ash-light); text-transform:uppercase;}
+  .scroll-indicator .chevron{
+    width:13px; height:13px; border-right:1.5px solid var(--ash-light); border-bottom:1.5px solid var(--ash-light);
+    transform:rotate(45deg); animation:chevronBounce 1.8s ease-in-out infinite;
+  }
+  @keyframes chevronBounce{0%,100%{transform:rotate(45deg) translate(0,0);} 50%{transform:rotate(45deg) translate(4px,4px);}}
+
+  /* ---------- EMBER DIVIDER (signature) ---------- */
+  .ember-divider{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    margin:0 auto 46px; width:100%; max-width:280px;
+  }
+  .ember-divider span{flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--ash-light), transparent);}
+  .ember-divider .dot{
+    width:9px; height:9px; border-radius:50%; background:var(--ember);
+    box-shadow:0 0 0 4px rgba(217,72,31,0.15), 0 0 12px rgba(217,72,31,0.6);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 4px rgba(217,72,31,0.15), 0 0 12px rgba(217,72,31,0.6);}
+    50%{box-shadow:0 0 0 7px rgba(217,72,31,0.08), 0 0 20px rgba(217,72,31,0.9);}
+  }
+  section{padding:110px 6%;}
+  .section-inner{max-width:1180px; margin:0 auto;}
+
+  /* ---------- SCROLL REVEAL SYSTEM ---------- */
+  .reveal{
+    opacity:0; transform:translateY(34px);
+    transition:opacity .9s cubic-bezier(.16,.8,.24,1), transform .9s cubic-bezier(.16,.8,.24,1);
+  }
+  .reveal.in-view{opacity:1; transform:translateY(0);}
+  .reveal-scale{
+    opacity:0; transform:scale(0.94);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.16,.8,.24,1);
+  }
+  .reveal-scale.in-view{opacity:1; transform:scale(1);}
+  .stagger-1{transition-delay:.08s;}
+  .stagger-2{transition-delay:.18s;}
+  .stagger-3{transition-delay:.28s;}
+  .stagger-4{transition-delay:.38s;}
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:0.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.001ms !important;
+      scroll-behavior:auto !important;
+    }
+    .reveal, .reveal-scale{opacity:1; transform:none;}
+  }
+
+  /* Button sheen sweep */
+  .btn-ember{position:relative; overflow:hidden;}
+  .btn-ember::before{
+    content:''; position:absolute; top:0; left:-60%; width:35%; height:100%;
+    background:linear-gradient(115deg, transparent, rgba(255,255,255,0.35), transparent);
+    transform:skewX(-18deg); transition:left .6s ease;
+  }
+  .btn-ember:hover::before{left:120%;}
+
+  /* ---------- PHILOSOPHY ---------- */
+  .philosophy{background:var(--bone); }
+  .philosophy-grid{
+    display:grid; grid-template-columns:0.9fr 1.1fr; gap:70px; align-items:center;
+  }
+  /* Real photo layer — sits over the gradient placeholder; hides gracefully via onerror if missing */
+  .photo-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;}
+
+  .philosophy-visual{
+    aspect-ratio:4/5; background:
+      repeating-linear-gradient(135deg, #241F1A 0 2px, #2C2620 2px 4px);
+    position:relative; border-radius:var(--radius); overflow:hidden;
+    box-shadow:0 30px 60px -20px rgba(28,24,21,0.35);
+  }
+  .philosophy-visual::before{
+    content:'';
+    position:absolute; inset:0; z-index:2;
+    background:radial-gradient(circle at 30% 70%, rgba(217,72,31,0.55), transparent 55%);
+  }
+  .philosophy-visual .flame-mark{
+    position:absolute; bottom:30px; left:30px; color:var(--cream); z-index:3;
+    font-family:'Fraunces', serif; font-size:1.1rem; font-style:italic;
+  }
+  .philosophy-text .eyebrow{margin-bottom:16px; display:block;}
+  .philosophy-text h2{font-size:clamp(2rem, 3.4vw, 2.8rem); margin-bottom:24px;}
+  .philosophy-text p{color:var(--ash); max-width:520px; margin-bottom:18px;}
+  .stat-row{display:flex; gap:44px; margin-top:36px;}
+  .stat-row .stat-num{font-family:'Fraunces', serif; font-size:2.1rem; color:var(--ember); display:block;}
+  .stat-row .stat-label{font-size:0.8rem; color:var(--ash); letter-spacing:0.03em;}
+
+  /* ---------- FEATURED DISHES ---------- */
+  .featured{background:var(--cream); text-align:center;}
+  .featured .eyebrow{display:block; margin-bottom:14px;}
+  .featured > .section-inner > h2{font-size:clamp(2rem,3.6vw,2.8rem); margin-bottom:14px;}
+  .featured > .section-inner > p{color:var(--ash); max-width:520px; margin:0 auto 60px;}
+  .dish-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:30px; text-align:left;
+  }
+  .dish-card{
+    background:var(--white); border-radius:var(--radius); overflow:hidden;
+    box-shadow:0 18px 40px -22px rgba(28,24,21,0.28);
+    transition:transform .35s ease, box-shadow .35s ease;
+  }
+  .dish-card:hover{transform:translateY(-6px); box-shadow:0 26px 50px -20px rgba(28,24,21,0.35);}
+  .dish-photo{
+    aspect-ratio:4/3; position:relative; overflow:hidden;
+    background:linear-gradient(155deg, #2C2620, #1C1815 60%, #3a2115);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .dish-photo svg{width:46px; height:46px; opacity:0.85; transition:transform .5s cubic-bezier(.16,.8,.24,1);}
+  .dish-card:hover .dish-photo svg{transform:scale(1.15) rotate(-4deg);}
+  .dish-photo::after{
+    content:''; position:absolute; inset:0; opacity:0.85; transition:opacity .4s ease; z-index:2;
+    background:radial-gradient(circle at 75% 20%, rgba(217,72,31,0.35), transparent 60%);
+  }
+  .dish-card:hover .dish-photo::after{opacity:1;}
+  .dish-tag{
+    position:absolute; top:14px; left:14px; z-index:2;
+    font-family:'Space Mono', monospace; font-size:0.66rem; letter-spacing:0.08em;
+    background:rgba(237,228,211,0.92); color:var(--ink); padding:4px 10px; border-radius:20px;
+  }
+  .dish-body{padding:22px 22px 26px;}
+  .dish-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:8px;}
+  .dish-top h3{font-size:1.2rem;}
+  .dish-price{font-family:'Space Mono', monospace; color:var(--ember); font-weight:700; font-size:0.95rem; white-space:nowrap;}
+  .dish-body p{color:var(--ash); font-size:0.92rem; margin-bottom:16px;}
+  .dish-link{font-size:0.82rem; font-weight:600; color:var(--ink); border-bottom:1px solid var(--ink); padding-bottom:2px;}
+  .featured-cta{margin-top:54px;}
+
+  /* ---------- SERVICES TEASER ---------- */
+  .teaser{
+    background:var(--charcoal); color:var(--bone);
+    display:grid; grid-template-columns:repeat(3,1fr); gap:0;
+    padding:0;
+  }
+  .teaser-item{
+    padding:70px 44px; border-right:1px solid rgba(237,228,211,0.1);
+    position:relative; overflow:hidden;
+  }
+  .teaser-item::before{
+    content:''; position:absolute; top:0; left:0; width:0; height:2px;
+    background:var(--ember-light); transition:width .45s cubic-bezier(.16,.8,.24,1);
+  }
+  .teaser-item:hover::before{width:100%;}
+  .teaser-item:last-child{border-right:none;}
+  .teaser-item .num{font-family:'Space Mono', monospace; color:var(--ember-light); font-size:0.8rem; letter-spacing:0.1em;}
+  .teaser-item h3{color:var(--cream); font-size:1.4rem; margin:16px 0 12px; transition:transform .35s ease;}
+  .teaser-item:hover h3{transform:translateX(5px);}
+  .teaser-item p{color:var(--ash-light); font-size:0.92rem; margin-bottom:20px;}
+  .teaser-item a{font-size:0.85rem; font-weight:600; color:var(--ember-light); border-bottom:1px solid var(--ember-light); padding-bottom:2px; display:inline-block; transition:transform .3s ease;}
+  .teaser-item a:hover{transform:translateX(3px);}
+
+  /* ---------- CHEF TEASER ---------- */
+  .chef-teaser{background:var(--bone);}
+  .chef-grid{display:grid; grid-template-columns:0.8fr 1.2fr; gap:64px; align-items:center;}
+  .chef-portrait{
+    aspect-ratio:3/4; border-radius:var(--radius);
+    background:linear-gradient(160deg, #3a2115, #1C1815);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden; box-shadow:0 30px 60px -22px rgba(28,24,21,0.35);
+    transition:box-shadow .5s ease;
+  }
+  .chef-portrait:hover{box-shadow:0 34px 70px -18px rgba(217,72,31,0.4);}
+  .chef-portrait .monogram{font-family:'Fraunces', serif; font-size:4.2rem; color:rgba(237,228,211,0.85); font-style:italic;}
+  .chef-teaser blockquote{
+    font-family:'Fraunces', serif; font-style:italic; font-size:1.6rem; color:var(--ink);
+    margin-bottom:22px; line-height:1.4;
+  }
+  .chef-name{font-weight:700; letter-spacing:0.02em;}
+  .chef-role{color:var(--ash); font-size:0.86rem; margin-bottom:24px;}
+
+  /* ---------- FOOTER ---------- */
+  .site-footer{background:var(--charcoal); color:var(--ash-light); padding:80px 6% 30px;}
+  .footer-grid{
+    max-width:1180px; margin:0 auto 50px; display:grid;
+    grid-template-columns:1.4fr 1fr 1fr 1.2fr; gap:50px;
+  }
+  .footer-brand .logo{margin-bottom:16px; display:inline-block;}
+  .footer-brand p{font-size:0.9rem; max-width:280px;}
+  .footer-col h4{color:var(--cream); font-size:0.85rem; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:18px; font-family:'Work Sans',sans-serif; font-weight:600;}
+  .footer-col li{margin-bottom:10px; font-size:0.9rem;}
+  .footer-col a:hover{color:var(--cream);}
+  .footer-bottom{
+    max-width:1180px; margin:0 auto; padding-top:26px; border-top:1px solid rgba(237,228,211,0.1);
+    display:flex; justify-content:space-between; font-size:0.8rem; flex-wrap:wrap; gap:10px;
+  }
+
+  @media (max-width:900px){
+    .main-nav, .header-actions{display:none;}
+    .nav-toggle{display:block;}
+    .philosophy-grid, .chef-grid{grid-template-columns:1fr; gap:40px;}
+    .dish-grid{grid-template-columns:1fr;}
+    .teaser{grid-template-columns:1fr;}
+    .teaser-item{border-right:none; border-bottom:1px solid rgba(237,228,211,0.1);}
+    .footer-grid{grid-template-columns:1fr 1fr; gap:36px;}
+  }
+
+  /* Mobile nav overlay */
+  .site-header.nav-open{ background:rgba(28,24,21,0.98); backdrop-filter:blur(8px); padding-bottom:26px; }
+  .site-header.nav-open .header-inner{ flex-wrap:wrap; }
+  .site-header.nav-open .main-nav,
+  .site-header.nav-open .header-actions{
+    display:flex !important; flex-direction:column; width:100%;
+    gap:16px; padding-top:22px; margin-top:14px;
+    border-top:1px solid rgba(237,228,211,0.12);
+  }
+  .site-header.nav-open .header-actions{ border-top:none; padding-top:0; flex-direction:row; }
+
+
+  /* Cart icon + session-aware auth area */
+  .cart-btn{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    width:38px; height:38px; border-radius:50%; color:var(--bone); transition:background .2s ease;
+  }
+  .cart-btn:hover{background:rgba(255,255,255,0.08);}
+  .cart-badge{
+    position:absolute; top:-2px; right:-2px; min-width:16px; height:16px; padding:0 4px;
+    border-radius:10px; background:var(--ember); color:var(--white); font-family:'Space Mono', monospace;
+    font-size:0.62rem; font-weight:700; align-items:center; justify-content:center; display:none;
+  }
+  .auth-area{display:flex; align-items:center; gap:14px;}
+  .user-chip{display:flex; align-items:center; gap:12px;}
+  .user-chip .greet{color:var(--bone); font-size:0.86rem; font-weight:600; white-space:nowrap;}
+  .user-chip .logout-link{color:var(--ash-light); font-size:0.82rem; border-bottom:1px solid transparent; transition:color .2s ease;}
+  .user-chip .logout-link:hover{color:var(--cream); border-color:var(--ash-light);}
+
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="home.html" class="logo">CINDER<span>.</span></a>
+    <nav class="main-nav">
+      <a href="home.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="menu.html">Menu</a>
+      <a href="reservations.html">Reserve</a>
+      <a href="services.html">Order Online</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a href="services.html" class="cart-btn" id="cartBtn" aria-label="View cart" title="View cart">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 3h2l2.6 12.6a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 8H6"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </a>
+      <div id="authArea" class="auth-area">
+        <a href="login.html" class="btn-ghost">Log In</a>
+        <a href="signup.html" class="btn-ember">Sign Up</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+  </div>
+</header>
+
+<section class="hero">
+  <img src="images/home cover.jpg" alt="" class="hero-bg-img" onerror="this.style.display='none'">
+<div class="ember-field" id="emberField"></div>
+  <div class="hero-content">
+    <span class="eyebrow">Wood-Fire Kitchen · Est. 2014</span>
+    <h1>Fire changes<br><span class="accent-italic">everything.</span></h1>
+    <p class="sub">Live-fire cooking, honest ingredients, and a room built around the sound of the hearth. This is CINDER — dinner the way it used to be made.</p>
+    <div class="hero-ctas">
+      <a href="menu.html" class="btn-ember">View the Menu</a>
+      <a href="reservations.html" class="btn-ghost">Reserve a Table</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <span class="chevron"></span>
+  </div>
+</section>
+
+<section class="philosophy">
+  <div class="section-inner philosophy-grid">
+    <div class="philosophy-visual reveal-scale">
+      <img src="images/fire.jpg" alt="Wood-fire cooking at CINDER" class="photo-img" onerror="this.style.display='none'">
+      <span class="flame-mark">— the hearth, since 2014</span>
+    </div>
+    <div class="philosophy-text reveal">
+      <span class="eyebrow">Our Philosophy</span>
+      <h2>Everything touches the fire before it touches your plate.</h2>
+      <p>No gas lines, no shortcuts. Our kitchen runs on oak, applewood, and embers raked by hand — the same method our founding chef learned over a backyard grill twenty years ago.</p>
+      <p>We cook in full view of the dining room because there's nothing to hide: whole vegetables charred to their sweetest point, fish glazed in rendered fat, bread pulled straight from the coals.</p>
+      <div class="stat-row">
+        <div><span class="stat-num">11</span><span class="stat-label">Years of open-fire cooking</span></div>
+        <div><span class="stat-num">3</span><span class="stat-label">Woods in rotation</span></div>
+        <div><span class="stat-num">100%</span><span class="stat-label">Cooked over flame</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="featured">
+  <div class="section-inner">
+    <span class="eyebrow reveal">From the Hearth</span>
+    <h2 class="reveal stagger-1">This week's signatures</h2>
+    <p class="reveal stagger-2">A small rotating selection, shaped by what came off the fire best this morning.</p>
+    <div class="dish-grid">
+
+      <div class="dish-card reveal stagger-1">
+        <div class="dish-photo">
+          <img src="images/Charred Octopus.jpg" alt="Charred Octopus" class="photo-img" onerror="this.style.display='none'">
+          <span class="dish-tag">Chef's Pick</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#EDE4D3" stroke-width="1.4"><path d="M12 2c2 3 4 5 4 8a4 4 0 1 1-8 0c0-1 .3-2 .8-3C9.2 8 9 9 9 10a3 3 0 0 0 6 0c0-2-1-3.5-3-8z"/></svg>
+        </div>
+        <div class="dish-body">
+          <div class="dish-top"><h3>Charred Octopus</h3><span class="dish-price">$24</span></div>
+          <p>Smoked paprika, crushed potato, oak-fired lemon.</p>
+          <a href="food-detail.html" class="dish-link">View Dish →</a>
+        </div>
+      </div>
+
+      <div class="dish-card reveal stagger-2">
+        <div class="dish-photo">
+          <img src="images/Ember Ribeye.jpg" alt="Ember Ribeye" class="photo-img" onerror="this.style.display='none'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#EDE4D3" stroke-width="1.4"><path d="M4 13c0-4 3.5-8 8-8s8 4 8 8-3.5 6-8 6-8-2-8-6z"/><path d="M8 13h8"/></svg>
+        </div>
+        <div class="dish-body">
+          <div class="dish-top"><h3>Ember Ribeye</h3><span class="dish-price">$42</span></div>
+          <p>Dry-aged 30 days, bone marrow butter, roasted shallot.</p>
+          <a href="food-detail.html" class="dish-link">View Dish →</a>
+        </div>
+      </div>
+
+      <div class="dish-card reveal stagger-3">
+        <div class="dish-photo">
+          <img src="images/Smoked Burrata.jpg" alt="Smoked Burrata" class="photo-img" onerror="this.style.display='none'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#EDE4D3" stroke-width="1.4"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        </div>
+        <div class="dish-body">
+          <div class="dish-top"><h3>Smoked Burrata</h3><span class="dish-price">$18</span></div>
+          <p>Charred fig, hearth honey, toasted hazelnut.</p>
+          <a href="food-detail.html" class="dish-link">View Dish →</a>
+        </div>
+      </div>
+
+    </div>
+    <div class="featured-cta reveal">
+      <a href="menu.html" class="btn-outline">See Full Menu</a>
+    </div>
+  </div>
+</section>
+
+<section class="teaser">
+  <div class="teaser-item reveal stagger-1">
+    <span class="num">Dine In</span>
+    <h3>The Hearth Room</h3>
+    <p>Reserve a table by the open kitchen and watch every dish come off the fire.</p>
+    <a href="reservations.html">Book a table →</a>
+  </div>
+  <div class="teaser-item reveal stagger-2">
+    <span class="num">Order</span>
+    <h3>Delivery & Pickup</h3>
+    <p>The full menu, packed to travel. Live tracking from fire to door.</p>
+    <a href="services.html">Order online →</a>
+  </div>
+  <div class="teaser-item reveal stagger-3">
+    <span class="num">Explore</span>
+    <h3>Our Story</h3>
+    <p>Meet the chef behind CINDER and the history of the hearth.</p>
+    <a href="about.html">Read our story →</a>
+  </div>
+</section>
+
+<section class="chef-teaser">
+  <div class="section-inner chef-grid">
+    <div class="chef-portrait reveal-scale">
+      <img src="images/Chef Rafael Moretti.jpg" alt="Chef Rafael Moretti" class="photo-img" onerror="this.style.display='none'">
+      <span class="monogram">R.M.</span>
+    </div>
+    <div class="reveal">
+      <blockquote>"You can't rush fire. You just have to learn to listen to it."</blockquote>
+      <div class="chef-name">Chef Rafael Moretti</div>
+      <div class="chef-role">Founder & Executive Chef, CINDER</div>
+      <a href="about.html" class="btn-outline">Meet the Chef</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="home.html" class="logo">CINDER<span>.</span></a>
+      <p>An open-fire kitchen dedicated to honest ingredients and slow, deliberate cooking.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="home.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="services.html">Order Online</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="login.html">Log In</a></li>
+        <li><a href="signup.html">Sign Up</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Visit</h4>
+      <ul>
+        <li>24 Ember Lane, Colombo</li>
+        <li>+94 77 123 4567</li>
+        <li>hello@cinder.rest</li>
+        <li>Tue–Sun, 5pm – 11pm</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 CINDER Restaurant. All rights reserved.</span>
+    <span>Crafted with fire, oak, and patience.</span>
+  </div>
+</footer>
+
+<script>
+  // ==== Shared site utilities (cart + session) — backed by localStorage ====
+  const CART_KEY = 'cinder-cart';
+  const SESSION_KEY = 'cinder-session';
+
+  function getCart(){
+    try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function saveCart(cart){
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    updateCartBadge();
+  }
+  function addToCart(item){
+    const cart = getCart();
+    cart.push(item);
+    saveCart(cart);
+  }
+  function updateCartBadge(){
+    const badge = document.getElementById('cartBadge');
+    if (!badge) return;
+    const cart = getCart();
+    const count = cart.reduce((sum, i) => sum + (i.qty || 1), 0);
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'flex' : 'none';
+  }
+
+  function getSession(){
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY)); }
+    catch(e){ return null; }
+  }
+  function renderAuthArea(){
+    const authArea = document.getElementById('authArea');
+    if (!authArea) return;
+    const session = getSession();
+    if (session) {
+      authArea.innerHTML =
+        '<div class="user-chip"><span class="greet">Hi, ' + session.firstName + '</span>' +
+        '<a href="#" class="logout-link" id="logoutLink">Log Out</a></div>';
+      document.getElementById('logoutLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem(SESSION_KEY);
+        renderAuthArea();
+        window.location.href = 'home.html';
+      });
+    } else {
+      authArea.innerHTML =
+        '<a href="login.html" class="btn-ghost">Log In</a>' +
+        '<a href="signup.html" class="btn-ember">Sign Up</a>';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateCartBadge();
+    renderAuthArea();
+  });
+
+  // Mobile nav toggle
+  const navToggleBtn = document.querySelector(".nav-toggle");
+  const siteHeaderEl = document.querySelector(".site-header");
+  if (navToggleBtn && siteHeaderEl) {
+    navToggleBtn.addEventListener("click", () => {
+      siteHeaderEl.classList.toggle("nav-open");
+      navToggleBtn.textContent = siteHeaderEl.classList.contains("nav-open") ? "✕" : "☰";
+    });
+  }
+
+  // Header background on scroll
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Generate rising embers in hero
+  const field = document.getElementById('emberField');
+  const sparkCount = 22;
+  for (let i = 0; i < sparkCount; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark';
+    const left = Math.random() * 100;
+    const delay = Math.random() * 8;
+    const duration = 5 + Math.random() * 6;
+    const drift = (Math.random() * 60 - 30) + 'px';
+    s.style.left = left + '%';
+    s.style.animationDelay = delay + 's';
+    s.style.animationDuration = duration + 's';
+    s.style.setProperty('--drift', drift);
+    s.style.opacity = 0;
+    field.appendChild(s);
+  }
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Scroll-triggered reveal
+  const revealEls = document.querySelectorAll('.reveal, .reveal-scale');
+  if (prefersReducedMotion) {
+    revealEls.forEach(el => el.classList.add('in-view'));
+  } else if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(el => revealObserver.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in-view'));
+  }
+
+  // Animated stat counters
+  function animateCounter(el) {
+    const raw = el.textContent.trim();
+    const match = raw.match(/[\d.]+/);
+    if (!match) return;
+    const suffix = raw.slice(match.index + match[0].length);
+    const endVal = parseFloat(match[0]);
+    const isInt = Number.isInteger(endVal);
+    const duration = 1300;
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = endVal * eased;
+      el.textContent = (isInt ? Math.round(current) : current.toFixed(1)) + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const statNums = document.querySelectorAll('.stat-num');
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    // leave static values as-is
+  } else {
+    const statObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          statObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    statNums.forEach(el => statObserver.observe(el));
+  }
+
+  // Hero parallax fade on scroll
+  if (!prefersReducedMotion) {
+    const heroSection = document.querySelector('.hero');
+    const heroContentEl = document.querySelector('.hero-content');
+    let ticking = false;
+    function updateHeroParallax() {
+      const heroHeight = heroSection.offsetHeight;
+      const progress = Math.min(window.scrollY / heroHeight, 1);
+      heroContentEl.style.transform = `translateY(${progress * 50}px)`;
+      heroContentEl.style.opacity = String(1 - progress * 1.15);
+      ticking = false;
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(updateHeroParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+  }
+</script>
+</body>
+</html>

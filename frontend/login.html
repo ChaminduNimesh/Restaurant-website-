@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — CINDER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Work+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal:#1C1815; --charcoal-2:#241F1A;
+    --ember:#D9481F; --ember-light:#F0693E; --gold:#C89550;
+    --bone:#EDE4D3; --bone-2:#E4D8C2; --cream:#F6EFE2;
+    --ash:#6B6157; --ash-light:#9A9184; --ink:#241F1A; --white:#FFFFFF;
+    --radius:2px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Work Sans', sans-serif; color:var(--ink); background:var(--cream);}
+  a{text-decoration:none; color:inherit;}
+  h1,h2{font-family:'Fraunces', serif; font-weight:600;}
+  .eyebrow{font-family:'Space Mono', monospace; font-size:0.72rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--ember-light);}
+
+  .auth-wrap{display:grid; grid-template-columns:1fr 1fr; min-height:100vh;}
+
+  /* Left visual panel */
+  .auth-visual{
+    background:radial-gradient(ellipse at 30% 80%, #4a2414 0%, var(--charcoal) 55%, var(--charcoal) 100%);
+    position:relative; overflow:hidden; padding:60px; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .auth-visual-bg-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;}
+.ember-field{position:absolute; inset:0; pointer-events:none; z-index:2;}
+  .spark{position:absolute; bottom:-10px; width:4px; height:4px; border-radius:50%; background:var(--ember-light); box-shadow:0 0 8px 2px rgba(240,105,62,0.7); animation:rise linear infinite;}
+  @keyframes rise{0%{transform:translateY(0) translateX(0); opacity:0;} 10%{opacity:1;} 100%{transform:translateY(-90vh) translateX(var(--drift,20px)); opacity:0;}}
+  .auth-visual .logo{position:relative; z-index:3; font-family:'Fraunces', serif; font-size:1.6rem; color:var(--cream); font-weight:700;}
+  .auth-visual .logo span{color:var(--ember);}
+  .visual-quote{position:relative; z-index:3; max-width:420px;}
+  .visual-quote blockquote{font-family:'Fraunces', serif; font-style:italic; font-size:1.7rem; color:var(--cream); line-height:1.4; margin-bottom:16px;}
+  .visual-quote cite{color:var(--ash-light); font-size:0.85rem; font-style:normal;}
+
+  /* Right form panel */
+  .auth-form-panel{display:flex; align-items:center; justify-content:center; padding:60px 8%;}
+  .auth-form-box{width:100%; max-width:400px;}
+  .auth-form-box .eyebrow{display:block; margin-bottom:12px;}
+  .auth-form-box h1{font-size:2.2rem; margin-bottom:10px;}
+  .auth-form-box .sub-text{color:var(--ash); font-size:0.95rem; margin-bottom:36px;}
+  .auth-form-box .sub-text a{color:var(--ember); font-weight:600; border-bottom:1px solid var(--ember); padding-bottom:1px;}
+
+  .field-group{margin-bottom:22px;}
+  .field-group label{display:block; font-size:0.82rem; font-weight:600; margin-bottom:8px; letter-spacing:0.02em;}
+  .field-control{position:relative;}
+  .field-control input{
+    width:100%; padding:14px 16px; border:1px solid var(--bone-2); background:var(--white);
+    border-radius:var(--radius); font-family:'Work Sans', sans-serif; font-size:0.95rem; color:var(--ink);
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .field-control input:focus{
+    outline:none; border-color:var(--ember); box-shadow:0 0 0 3px rgba(217,72,31,0.12);
+  }
+  .field-control input::placeholder{color:var(--ash-light);}
+  .toggle-pass{
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    background:none; border:0; color:var(--ash); cursor:pointer; font-size:0.78rem; font-family:'Space Mono', monospace;
+  }
+  .field-hint{font-size:0.78rem; color:#B5432A; margin-top:6px; display:none;}
+  .field-group.error input{border-color:#B5432A;}
+  .field-group.error .field-hint{display:block;}
+
+  .row-between{display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; font-size:0.86rem;}
+  .checkbox-line{display:flex; align-items:center; gap:8px; color:var(--ash);}
+  .checkbox-line input{accent-color:var(--ember);}
+  .row-between a{color:var(--ember); font-weight:600;}
+
+  .btn-ember{
+    width:100%; background:var(--ember); color:var(--white); border:none; padding:15px;
+    font-family:'Work Sans', sans-serif; font-size:0.95rem; font-weight:700; letter-spacing:0.02em;
+    border-radius:var(--radius); cursor:pointer; transition:background .25s ease, transform .15s ease;
+  }
+  .btn-ember:hover{background:var(--ember-light); transform:translateY(-1px);}
+
+  .divider-line{display:flex; align-items:center; gap:14px; margin:30px 0; color:var(--ash-light); font-size:0.8rem;}
+  .divider-line::before, .divider-line::after{content:''; flex:1; height:1px; background:var(--bone-2);}
+
+  .social-row{display:flex; gap:12px;}
+  .btn-social{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:12px; border:1px solid var(--bone-2); border-radius:var(--radius); background:var(--white);
+    font-size:0.85rem; font-weight:600; color:var(--ink); cursor:pointer; transition:border-color .2s ease;
+  }
+  .btn-social:hover{border-color:var(--ash);}
+
+  .form-msg{
+    display:none; margin-bottom:20px; padding:12px 14px; border-radius:var(--radius);
+    background:#EAF3EC; color:#2E6B3E; font-size:0.85rem; border:1px solid #C7E2CC;
+  }
+  .form-msg.show{display:block;}
+
+  @media (max-width:860px){
+    .auth-wrap{grid-template-columns:1fr;}
+    .auth-visual{min-height:280px;}
+    .visual-quote{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-visual">
+    <img src="images/login.jpg" alt="Login Image" class="auth-visual-bg-img">
+<div class="ember-field" id="emberField"></div>
+    <a href="home.html" class="logo">CINDER<span>.</span></a>
+    <div class="visual-quote">
+      <blockquote>"The best table in the house is the one nearest the fire."</blockquote>
+      <cite>— Chef Rafael Moretti</cite>
+    </div>
+  </div>
+
+  <div class="auth-form-panel">
+    <div class="auth-form-box">
+      <span class="eyebrow">Welcome Back</span>
+      <h1>Log in to CINDER</h1>
+      <p class="sub-text">New here? <a href="signup.html">Create an account</a> to save your favorite dishes and speed up ordering.</p>
+
+      <div class="form-msg" id="formMsg">Logged in successfully. Redirecting…</div>
+
+      <form id="loginForm" novalidate>
+        <div class="field-group" id="emailGroup">
+          <label for="email">Email address</label>
+          <div class="field-control">
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+          </div>
+          <span class="field-hint">Please enter a valid email address.</span>
+        </div>
+
+        <div class="field-group" id="passGroup">
+          <label for="password">Password</label>
+          <div class="field-control">
+            <input type="password" id="password" name="password" placeholder="Enter your password" required minlength="6">
+            <button type="button" class="toggle-pass" id="togglePass">SHOW</button>
+          </div>
+          <span class="field-hint">Password must be at least 6 characters.</span>
+        </div>
+
+        <div class="row-between">
+          <label class="checkbox-line"><input type="checkbox" name="remember"> Remember me</label>
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-ember">Log In</button>
+      </form>
+
+      <div class="divider-line">or continue with</div>
+      <div class="social-row">
+        <button class="btn-social">Google</button>
+        <button class="btn-social">Facebook</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Rising embers
+  const field = document.getElementById('emberField');
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.style.left = (Math.random()*100) + '%';
+    s.style.animationDelay = (Math.random()*8) + 's';
+    s.style.animationDuration = (5 + Math.random()*6) + 's';
+    s.style.setProperty('--drift', (Math.random()*60-30)+'px');
+    field.appendChild(s);
+  }
+
+  // Show/hide password
+  const togglePass = document.getElementById('togglePass');
+  const passwordInput = document.getElementById('password');
+  togglePass.addEventListener('click', () => {
+    const isPass = passwordInput.type === 'password';
+    passwordInput.type = isPass ? 'text' : 'password';
+    togglePass.textContent = isPass ? 'HIDE' : 'SHOW';
+  });
+
+  // Authentication against accounts saved in localStorage (client-side demo auth)
+  const USERS_KEY = 'cinder-users';
+  const SESSION_KEY = 'cinder-session';
+
+  const form = document.getElementById('loginForm');
+  const emailGroup = document.getElementById('emailGroup');
+  const passGroup = document.getElementById('passGroup');
+  const emailInput = document.getElementById('email');
+  const formMsg = document.getElementById('formMsg');
+
+  function getUsers(){
+    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+    catch(e){ return []; }
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value);
+    emailGroup.classList.toggle('error', !emailOk);
+    emailGroup.querySelector('.field-hint').textContent = 'Please enter a valid email address.';
+    if (!emailOk) valid = false;
+
+    const passOk = passwordInput.value.length >= 6;
+    passGroup.classList.toggle('error', !passOk);
+    passGroup.querySelector('.field-hint').textContent = 'Password must be at least 6 characters.';
+    if (!passOk) valid = false;
+
+    if (!valid) return;
+
+    const emailLower = emailInput.value.trim().toLowerCase();
+    const user = getUsers().find(u => u.email === emailLower);
+
+    if (!user) {
+      emailGroup.classList.add('error');
+      emailGroup.querySelector('.field-hint').textContent = 'No account found with this email — try signing up instead.';
+      return;
+    }
+    if (user.password !== passwordInput.value) {
+      passGroup.classList.add('error');
+      passGroup.querySelector('.field-hint').textContent = 'Incorrect password. Please try again.';
+      return;
+    }
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ firstName: user.firstName, lastName: user.lastName, email: user.email }));
+
+    formMsg.classList.add('show');
+    form.reset();
+    setTimeout(() => { window.location.href = 'home.html'; }, 900);
+  });
+</script>
+</body>
+</html>
